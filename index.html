@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroEcho · Portal &amp; Notes</title>
+  <meta name="description" content="ZeroEcho — 聚合搜索、技术教程与宇宙弹幕游戏空间" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- 全屏柔焦背景层：把月社妃高清横图重命名为 bg.jpg 放到同级目录即可自动生效 -->
+  <div class="wallpaper-layer" aria-hidden="true"></div>
+  <div class="wallpaper-vignette" aria-hidden="true"></div>
+  <canvas id="echo-canvas" aria-hidden="true"></canvas>
+
+  <!-- 顶部极简磨砂导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" id="nav-brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">ZeroEcho</span>
+        <span class="brand-domain">zeroecho.me</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-item active" href="#search-section" data-nav="home">首页</a>
+        <a class="nav-item" href="#tutorials-section" data-nav="tutorials">教程</a>
+        <button class="nav-item nav-game" type="button" id="open-game-nav">
+          <span class="nav-game-dot" aria-hidden="true"></span>
+          <span>游戏</span>
+          <span class="nav-badge">3 STAGES</span>
+        </button>
+      </nav>
+
+      <div class="topbar-tools">
+        <button class="tool-pill" id="ambient-btn" type="button" title="点击开关/长按或右键切换环境音">
+          <span class="tool-dot" id="ambient-dot"></span>
+          <span id="ambient-label">雨夜静音</span>
+        </button>
+        <div class="mini-clock" id="mini-clock">--:--</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap" id="top">
+    <!-- 1. 居中聚合搜索区 -->
+    <section class="search-hero" id="search-section">
+      <div class="hero-clock-row">
+        <div class="hero-clock" id="hero-clock">--:--:--</div>
+        <div class="hero-date" id="hero-date">Loading...</div>
+      </div>
+
+      <form class="search-card" id="search-form" autocomplete="off">
+        <div class="engine-tabs" role="tablist" aria-label="选择搜索引擎">
+          <button class="engine-tab active" type="button" data-engine="local">站内教程</button>
+          <button class="engine-tab" type="button" data-engine="bing">Bing</button>
+          <button class="engine-tab" type="button" data-engine="google">Google</button>
+          <button class="engine-tab" type="button" data-engine="github">GitHub</button>
+          <button class="engine-tab" type="button" data-engine="bilibili">B站</button>
+        </div>
+
+        <div class="search-input-row">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="搜索站内教程标题、标签或关键词…（按 / 快速聚焦）"
+            aria-label="搜索内容"
+          />
+          <button type="button" class="search-clear hidden" id="search-clear" aria-label="清空输入">✕</button>
+          <button type="submit" class="search-submit" id="search-submit">搜索</button>
+        </div>
+      </form>
+
+      <!-- 快捷直达入口 -->
+      <div class="quick-bar">
+        <button class="quick-chip quick-chip-accent" type="button" id="open-game-quick">
+          <span>✦</span> 进入游戏：VOID ECHO（3 关弹幕挑战）
+        </button>
+        <a class="quick-chip" href="https://github.com/sddqdqd" target="_blank" rel="noopener noreferrer">
+          GitHub ↗
+        </a>
+        <button class="quick-chip" type="button" id="copy-email-btn" data-email="feng@zeroecho.me">
+          邮箱：feng@zeroecho.me
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 教程发布与浏览区 -->
+    <section class="tutorials-section" id="tutorials-section">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 class="section-title">教程与笔记</h2>
+          <span class="section-count" id="post-count">0 篇</span>
+        </div>
+        <div class="category-bar" id="category-bar" role="group" aria-label="按分类筛选教程"></div>
+      </div>
+
+      <div class="posts-grid" id="posts-grid"></div>
+      <div class="empty-state hidden" id="posts-empty">
+        没有找到匹配的教程，试试换个关键词，或者切换上方引擎去全网搜索。
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>© <span id="year">2026</span> ZeroEcho</span>
+      <span class="sep">·</span>
+      <span>Powered by Cloudflare Pages</span>
+      <span class="sep">·</span>
+      <span>编辑 posts.js 即可发布新教程</span>
+    </footer>
+  </main>
+
+  <!-- 教程 Markdown 阅读器弹窗 -->
+  <div class="modal-backdrop" id="reader-modal" aria-hidden="true" role="dialog" aria-label="教程阅读器">
+    <article class="reader-shell">
+      <header class="reader-header">
+        <div class="reader-meta" id="reader-meta"></div>
+        <button class="icon-close-btn" id="reader-close-btn" type="button" aria-label="关闭阅读器">✕</button>
+      </header>
+      <h1 class="reader-title" id="reader-title"></h1>
+      <div class="reader-tags" id="reader-tags"></div>
+      <div class="reader-body" id="reader-body"></div>
+    </article>
+  </div>
+
+  <!-- 宇宙弹幕射击游戏弹窗（含选关菜单 + 战斗画布） -->
+  <div class="modal-backdrop game-modal" id="game-modal" aria-hidden="true" role="dialog" aria-label="Void Echo 宇宙弹幕游戏">
+    <div class="game-shell">
+      <div class="game-topbar">
+        <div class="game-brand">
+          <span class="game-dot"></span>
+          <span>VOID ECHO</span>
+          <span class="game-sub" id="game-stage-label">STAGE SELECT</span>
+        </div>
+        <div class="game-top-actions">
+          <button class="game-mini-btn hidden" id="game-menu-btn" type="button">选关菜单</button>
+          <button class="game-mini-btn" id="game-mute-btn" type="button">音效开</button>
+          <button class="game-mini-btn hidden" id="game-pause-btn" type="button">暂停</button>
+          <button class="icon-close-btn" id="game-close-btn" type="button" aria-label="关闭游戏">✕</button>
+        </div>
+      </div>
+
+      <!-- 战斗 HUD（含精细血量显示条） -->
+      <div class="game-hud" id="game-hud">
+        <div class="hud-block hud-hp-block">
+          <div class="hud-row">
+            <span class="hud-label">HULL INTEGRITY</span>
+            <span class="hud-hp-num" id="game-hp-text">100 / 100</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-trail" id="game-hp-trail"></div>
+            <div class="hp-fill" id="game-hp-bar"></div>
+          </div>
+        </div>
+        <div class="hud-block">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-val" id="game-score">0</span>
+        </div>
+        <div class="hud-block">
+          <span class="hud-label">WEAPON</span>
+          <span class="hud-val hud-power" id="game-power">LV.1</span>
+        </div>
+        <div class="hud-block">
+          <span class="hud-label">GRAZE</span>
+          <span class="hud-val hud-graze" id="game-graze">0</span>
+        </div>
+      </div>
+
+      <div class="game-stage">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- 游戏主菜单与前三关选关界面 -->
+        <div class="game-menu-screen" id="game-menu-screen">
+          <div class="menu-head">
+            <div class="overlay-kicker">DEEP SPACE BULLET HELL</div>
+            <h2 class="overlay-title">VOID ECHO</h2>
+            <p class="menu-sub">选择星域出击 · 高压弹幕 + 多阶段星舰 Boss · 擦弹充能释放清屏震爆</p>
+          </div>
+
+          <div class="stage-list" id="stage-list"></div>
+
+          <div class="menu-controls-hint">
+            <span><strong>移动</strong>：鼠标 / 触屏 / WASD</span>
+            <span><strong>精准慢移</strong>：Shift</span>
+            <span><strong>回声清屏</strong>：空格 / 右键</span>
+          </div>
+        </div>
+
+        <!-- 战斗内暂停 / 胜负 / 通关覆盖层 -->
+        <div class="game-overlay hidden" id="game-overlay">
+          <div class="overlay-kicker" id="game-overlay-kicker">STATUS</div>
+          <h2 class="overlay-title" id="game-overlay-title">PAUSED</h2>
+          <p class="overlay-desc" id="game-overlay-desc"></p>
+          <div class="overlay-btn-row">
+            <button class="btn-primary" id="game-primary-btn" type="button">继续战斗</button>
+            <button class="btn-secondary hidden" id="game-next-btn" type="button">下一关 →</button>
+            <button class="btn-secondary" id="game-back-menu-btn" type="button">返回选关</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-bottom">
+        <div class="nova-wrap">
+          <div class="nova-label">
+            <span>ECHO NOVA 震爆充能</span>
+            <span class="nova-hint" id="game-nova-pct">100%</span>
+          </div>
+          <div class="nova-track">
+            <div class="nova-fill" id="game-nova-bar"></div>
+          </div>
+        </div>
+        <button class="nova-btn" id="game-nova-btn" type="button" disabled>
+          清屏震爆
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部轻量提示条 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./posts.js"></script>
+  <script src="./main.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
